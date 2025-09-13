@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Source Checker</title>
+  <style>
+    html, body {
+      border-radius: 12px;
+      background: #F7F4EA;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 16px;
+      margin: 0;
+      width: 300px;
+      color: #333;
+      overflow: hidden;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #B87C4C;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    select {
+      border: 1px solid #A8BBA3;
+      background: #fff;
+    }
+
+    button {
+      background: #A8BBA3;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #8ea58c;
+    }
+    button.loading {
+      background: #ccc !important;
+      cursor: wait;
+      position: relative;
+    }
+    button.loading::after {
+      content: "";
+      border: 2px solid #fff;
+      border-top: 2px solid #A8BBA3;
+      border-radius: 50%;
+      width: 14px;
+      height: 14px;
+      animation: spin 1s linear infinite;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    @keyframes spin {
+      0% { transform: translateY(-50%) rotate(0deg); }
+      100% { transform: translateY(-50%) rotate(360deg); }
+    }
+
+    #results {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #EBD9D1;
+      border: 1px solid #B87C4C;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .category-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #B87C4C;
+    }
+
+    .result-item {
+      margin-bottom: 12px;
+    }
+
+/* Gradient bars */
+.bar-container {
+  border-radius: 8px;
+  height: 14px;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 6px;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.6s ease;
+}
+
+
+/* Political bias bar */
+/* .bias-container {
+  margin-top: 6px;
+  position: relative;
+  height: 18px;
+} */
+
+.bias-bar {
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(to left, #D0021B, #F5A623, #B87C4C, #4A90E2, #003366);
+} 
+
+.bias-marker {
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 26px;
+  background: #F7F4EA;
+  border: 2px solid #333;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  transition: left 0.6s ease;
+}
+
+.bias-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  margin-top: 4px;
+  color: #333;
+}
+
+
+    /* Full-width spectrum bars (Accuracy & Reputation) */
+.full-bar-container {
+  margin-top: 6px;
+  position: relative;
+  height: 18px;
+  width: 100%;
+}
+
+.full-bar {
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(to right, #D0021B, #F5A623, #4CAF50);
+}
+
+
+.full-marker {
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 26px;
+  background: #F7F4EA;
+  border: 2px solid #333;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  transition: left 0.6s ease;
+}
+
+.result-section {
+  border: 1px solid #ccc; /* subtle border only */
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: transparent; /* remove background colour */
+}
+
+.result-section:hover {
+  border-color: #999;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.result-description {
+  margin-top: 8px;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+}
+
+.result-description.hidden {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+}
+
+.result-description:not(.hidden) {
+  max-height: 500px; /* adjust for expected content */
+  opacity: 1;
+  padding: 8px 0;
+}
+
+.full-bar-container {
+  position: relative;
+  height: 8px;
+  margin: 10px 0;
+  background: linear-gradient(to right, red, orange, green);
+  border-radius: 4px;
+}
+
+.full-bar {
+  position: absolute;
+  inset: 0;
+}
+
+.full-marker {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 16px;
+  background: black;
+}
+
+ 
+.result-description {
+  margin-top: 8px;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+}
+
+.result-description.hidden {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+}
+
+.result-description:not(.hidden) {
+  max-height: 500px; /* enough to fit typical text */
+  opacity: 1;
+  padding: 8px 0;
+}
+
+.bias-container {
+  position: relative;
+  height: 10px;
+  margin: 8px 0;
+  background: linear-gradient(to right, red, #ffcc66, #66ccff, blue);
+  border-radius: 4px;
+}
+
+.bias-marker {
+  position: absolute;
+  top: -3px;
+  width: 8px;
+  height: 16px;
+  background: black;
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.links-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.link-item {
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 8px;
+  padding: 6px 10px;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.link-item:hover {
+  background: rgba(0,0,0,0.04);
+  transform: translateY(-1px);
+}
+
+.link-item a {
+  text-decoration: none;
+  color: #333; /* or your theme's text color */
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+
+  </style>
+</head>
+<body>
+  <h2>Source Checker</h2>
+  <label for="articleType">Select article type:</label>
+  <select id="articleType">
+    <option value="scholarly">Scholarly</option>
+    <option value="news">News</option>
+    <option value="general">General Website</option>
+  </select>
+
+  <button id="analyzeBtn">Analyze Article</button>
+
+  <div id="results"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
